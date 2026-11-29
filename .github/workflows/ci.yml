@@ -1,3 +1,4 @@
+
 name: CI
 on:
   push: { branches: [main] }
@@ -92,16 +93,28 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+
       - name: Build images and start the stack
         run: docker compose up -d --build --wait db redis analytics api web && docker compose up -d worker
-      - - name: Run security demo
-  run: node scripts/security-demo.mjs
-  env:
-    API_URL: http://localhost:4001/api/v1
-      - run: pip install playwright && playwright install --with-deps chromium
-      - run: python e2e/journeys.py
+
+      - name: Run security demo
+        run: node scripts/security-demo.mjs
+        env:
+          API_URL: http://localhost:4001/api/v1
+
+      - name: Install Playwright
+        run: pip install playwright && playwright install --with-deps chromium
+
+      - name: Run end-to-end tests
+        run: python e2e/journeys.py
+
       - if: always()
         run: docker compose logs --no-color > compose.log
+
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: e2e-evidence, path: "docs/evidence/screenshots/*\ncompose.log" }
+        with:
+          name: e2e-evidence
+          path: |
+            docs/evidence/screenshots/
+            compose.log
