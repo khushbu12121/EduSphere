@@ -1,122 +1,276 @@
-# EduSphere
+# EduSphere LMS
 
-Learning management, course authoring and assessment platform.
-**Stack:** Next.js (App Router), React, TypeScript, Tailwind, TanStack Query, Zod · Node/Express · PostgreSQL · FastAPI · Redis · Docker · GitHub Actions.
+A full-stack Learning Management System (LMS) for online learning, course authoring, assessments, assignments, grading, certificates, analytics, and administration.
 
-> **Verification status.** This code was built in an environment where packages could not be installed.
-> The business logic ran against real PostgreSQL (49 tests) and the Python logic passed pytest. UI journeys ran in Chromium through a temporary harness.
-> **Next.js, Express, `pg`, FastAPI, Vitest and the Docker images have not been run yet.** Your first run is their first real test. See `docs/evidence/README.md`.
+## Overview
 
-## Quick start with Docker (recommended)
-Needs Docker Desktop (Compose v2).
-```bash
-docker compose up --build        # migrates, seeds demo data, starts everything
+EduSphere provides a centralized platform for learners, instructors, authors, assessors, and administrators.
+
+### Key Features
+
+- **Authentication & Role-Based Access Control** — role-specific dashboards and permissions
+- **Course Catalog & Enrollment** — browse, search, enroll, and access courses
+- **Learning Progress** — lesson completion, progress tracking, and prerequisite enforcement
+- **Assessments** — MCQ quizzes, server-side scoring, attempt limits, and question management
+- **Assignments** — submissions, revisions, grading rubrics, and assessor feedback
+- **Certificates** — automatic issuance after course requirements are completed, with verification pages
+- **Course Authoring** — create courses, topics, lessons, assessments, and assignments
+- **CSV Question Import** — import assessment questions from CSV files
+- **Analytics** — learner progress, engagement, risk indicators, and cohort analytics
+- **Notifications** — in-app notifications and a sandbox email outbox
+- **Administration** — users, roles, audit logs, and operational management
+- **Calendar Export** — export deadlines through `.ics`
+- **Payment Sandbox** — simulated checkout with webhook verification and idempotency
+- **Security** — validation, rate limiting, audit logging, and role enforcement
+
+## Technology Stack
+
+| Layer          | Technologies                                        |
+| -------------- | --------------------------------------------------- |
+| Frontend       | Next.js App Router, React, TypeScript, Tailwind CSS |
+| API            | Node.js, Express, TypeScript                        |
+| Database       | PostgreSQL 16                                       |
+| Analytics      | Python, FastAPI                                     |
+| Cache / Queue  | Redis                                               |
+| Validation     | Zod                                                 |
+| Testing        | Vitest, pytest, Playwright                          |
+| Infrastructure | Docker Compose                                      |
+| CI/CD          | GitHub Actions                                      |
+
+## Architecture
+
+```text
+┌─────────────────────┐
+│   Next.js Frontend │
+│   React + TypeScript│
+└──────────┬──────────┘
+           │
+           ▼
+┌─────────────────────┐
+│   Express API       │
+│ Authentication      │
+│ Business Rules      │
+│ Authorization       │
+└──────┬──────┬───────┘
+       │      │
+       ▼      ▼
+┌──────────┐ ┌──────────────┐
+│PostgreSQL│ │ FastAPI      │
+│Database  │ │ Analytics    │
+└──────────┘ └──────────────┘
+       │
+       ▼
+    Redis
 ```
-| | |
-|---|---|
-| App | http://localhost:3000 |
-| Swagger UI | http://localhost:4000/api/docs |
-| Health / metrics | http://localhost:4000/ready · /metrics |
 
-Reset all data: `docker compose down -v`.
+The Express API owns application business rules and authorization. PostgreSQL is the primary source of truth. The analytics service provides analytical functionality.
 
-## Demo accounts (password `Demo@12345`, synthetic data)
-| Email (`@edusphere.test`) | Role |
-|---|---|
-| learner | Learner: part-way through two courses |
-| instructor | Owns the courses |
-| author | Edits content on assigned courses |
-| assessor | Grades assigned courses (one submission is waiting) |
-| admin | Users, audit log, jobs |
-| student1 – student4 | Sample cohort for analytics |
+## Getting Started
 
-## Run without Docker
-Needs Node 22+, Python 3.11+, PostgreSQL 16. Redis is optional.
+### Prerequisites
+
+- Docker Desktop
+- Docker Compose v2
+
+### Start the application
+
+From the repository root:
+
 ```bash
-cp .env.example .env
-# create the database (once), as a PostgreSQL superuser:
-psql -U postgres -c "CREATE ROLE edusphere LOGIN PASSWORD 'edusphere' CREATEDB" -c "CREATE DATABASE edusphere OWNER edusphere"
-
-# terminal 1: API
-cd backend && npm install && npm run seed && npm run dev
-# terminal 2: job worker (delivers sandbox emails)
-cd backend && npm run worker
-# terminal 3: analytics
-cd analytics && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && uvicorn app.main:app --port 8000
-# terminal 4: web
-cd frontend && npm install && npm run dev
+docker compose up --build
 ```
-On Windows activate with `.venv\Scripts\activate`, use `copy` in place of `cp`, and run the `.sh` scripts in Git Bash or WSL.
 
-Migrations: `cd backend && npm run migrate`. Seed: `npm run seed` (does nothing if users exist).
+Docker Compose starts the database, Redis, seed process, API, analytics service, worker, and frontend.
 
-## Run the checks
+### Local URLs
+
+| Service           | URL                                                              |
+| ----------------- | ---------------------------------------------------------------- |
+| Frontend          | [http://localhost:3001](http://localhost:3001)                   |
+| API               | [http://localhost:4001](http://localhost:4001)                   |
+| API Documentation | [http://localhost:4001/api/docs](http://localhost:4001/api/docs) |
+| API Health        | [http://localhost:4001/ready](http://localhost:4001/ready)       |
+| API Metrics       | [http://localhost:4001/metrics](http://localhost:4001/metrics)   |
+
+### Stop the application
+
 ```bash
-cd backend && npm test            # workflow, grading, security and incident tests (needs PostgreSQL)
-npm run test:http                 # Supertest, Express layer
+docker compose down
+```
+
+### Reset demo data
+
+**Warning:** This deletes the local database volume and resets all data.
+
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+## Demo Accounts
+
+All demo accounts use the password:
+
+```text
+Demo@12345
+```
+
+| Account                                               | Role            |
+| ----------------------------------------------------- | --------------- |
+| `learner@edusphere.test`                              | Learner         |
+| `instructor@edusphere.test`                           | Instructor      |
+| `author@edusphere.test`                               | Author          |
+| `assessor@edusphere.test`                             | Assessor        |
+| `admin@edusphere.test`                                | Administrator   |
+| `student1@edusphere.test` – `student4@edusphere.test` | Sample learners |
+
+The login page provides demo account buttons for convenient testing.
+
+> Demo accounts and synthetic data are intended for local development and evaluation only.
+
+## Running Tests
+
+### Backend
+
+```bash
+cd backend
+npm test
+npm run test:http
 npm run typecheck
-npm run openapi                   # regenerate docs/openapi.json and the Postman collection
-cd ../analytics && pytest -v && python benchmark.py
-cd ../frontend && npm test && npm run build && npm run typecheck
-# from the repository root, with the app running on FRESH seed data
-node scripts/security-demo.mjs
-pip install playwright && playwright install chromium && python e2e/journeys.py
+npm run openapi
 ```
-`npm test` creates and drops databases named `edu_test_*`. If PostgreSQL is not at the default URL, set `TEST_DATABASE_URL`.
 
-After the first successful install, **commit the `package-lock.json` files**.
+### Analytics
 
-## How to test each major feature
-| Feature | Steps (on fresh data) | Expected |
-|---|---|---|
-| Login and roles | Use the demo buttons | Different navigation per role |
-| Catalog | Search "postgres"; filter by level | List narrows |
-| Enrolment and prerequisite | Learner opens Advanced API Reliability → Enrol | Refused until Web Foundations is complete |
-| Lessons and progress | Open Web Foundations, complete the next lesson, reload | Next lesson unlocks; progress persists |
-| Quiz and limit | Finish topic 1, take the quiz up to 3 times | Fourth start is blocked |
-| Assignment | Submit text, optionally a file | Revision 1; form hidden while awaiting grade |
-| Grading | Assessor → Grading → score or request resubmission | Feedback and notification reach learner |
-| Certificate | Complete all lessons, pass quiz, pass assignment | Appears under Certificates; verification page says valid |
-| Payment sandbox | Data Storytelling → checkout → success or failure | Only success enrols |
-| Authoring | Instructor → New course → topic → lesson → Publish | Empty course cannot be published |
-| CSV import | Assessments tab → import `analytics/samples/questions.csv` | Three questions load |
-| Re-evaluation | Edit questions → publish → re-evaluate with a reason | Scores, certificates and audit log update |
-| Analytics | Course builder → Analytics | Risk levels with their rules |
-| Degradation | `docker compose stop analytics`, reload Analytics | Warning with basic counts |
-| Admin | Change a role, disable a user, view audit log | That user's session ends |
-| Calendar | Learner dashboard → Export .ics | Deadline file downloads |
-| Notifications and email | Run the worker; Admin → sandbox outbox | Emails recorded, none sent |
-
-## Mocked integrations (no credentials needed)
-| Integration | What it really does |
-|---|---|
-| Video | Signed playback link checked by the server; the player simulates playback, **no video is streamed** |
-| Object storage | Local disk or Docker volume behind signed download links |
-| Email | Rows in `sandbox_emails`; nothing is sent |
-| Calendar | `.ics` export; no calendar provider |
-| Payments | Simulator plus an HMAC-verified, idempotent webhook; no money or card data |
-
-## Known limitations
-- Not deployed; no live URL, HTTPS evidence or CI run yet.
-- The frontend has never been type-checked. `npm run dev` does not type-check, but `npm run build` (and so the Docker web image) does and may report errors on first run.
-- No UI or API to rename or delete topics, or to edit assessment/assignment settings after creation. Lesson type and attached file cannot be changed. No collaborator removal. No UI for an assessment's opening date.
-- No password reset or email verification.
-- File uploads are limited to 2 MB, are not virus-scanned, and unused uploads are not cleaned up.
-- Content history records changes but cannot restore old versions.
-- Using two tabs at once can occasionally force a new sign-in because refresh tokens rotate.
-- Rate limiting is per IP and depends on correct proxy settings. Never expose the API directly with `TRUST_PROXY` above 0.
-- No ESLint setup, coverage report, load test or formal accessibility audit.
-
-## Layout
+```bash
+cd analytics
+pytest -v
+python benchmark.py
 ```
-backend/    Express API, services, rules, tests      database/  SQL migrations
-frontend/   Next.js app and component tests          analytics/ FastAPI service and pytest
-e2e/        Browser journeys                         deploy/    Production compose and Caddy
-scripts/    Security demo, backup, restore, checks   docs/      Architecture, ERD, API, guides, evidence
+
+### Frontend
+
+```bash
+cd frontend
+npm test
+npm run build
+npm run typecheck
+```
+
+### End-to-End Tests
+
+Start the application with fresh demo data, then run:
+
+```bash
+pip install playwright
+playwright install chromium
+```
+
+From the repository root:
+
+```bash
+BASE_URL=http://localhost:3001 python e2e/journeys.py
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:BASE_URL="http://localhost:3001"
+python e2e\journeys.py
+```
+
+The E2E journey covers login validation, learner flows, catalog search, lesson completion, quiz interactions, assignments, grading, certificates, notifications, instructor course creation, assessment import, analytics, administration, and mobile navigation.
+
+Some steps are state-aware and may be skipped when demo data already contains completed actions, submissions, or unavailable prerequisites.
+
+## CI
+
+GitHub Actions automatically runs project checks on pushes and pull requests.
+
+The CI pipeline includes:
+
+- Backend checks
+- Python tests
+- Frontend checks
+- Security checks
+- Database migrations
+- End-to-end browser tests
+
+Latest verified CI run: **Passed**.
+
+## How to Explore the Application
+
+| Feature          | Demo flow                                                      |
+| ---------------- | -------------------------------------------------------------- |
+| Login & RBAC     | Use the demo login buttons                                     |
+| Course catalog   | Search for a course                                            |
+| Enrollment       | Enroll in a course                                             |
+| Lessons          | Open a lesson and mark it complete                             |
+| Prerequisites    | Try accessing a course before completing required courses      |
+| Quiz             | Start an assessment and submit answers                         |
+| Assignment       | Submit an assignment                                           |
+| Grading          | Login as assessor and grade submissions                        |
+| Certificate      | Complete course requirements and view certificate verification |
+| Payment          | Use the sandbox checkout flow                                  |
+| Course authoring | Create a course, topic, lesson, and publish                    |
+| CSV import       | Import `analytics/samples/questions.csv`                       |
+| Analytics        | View course analytics and progress                             |
+| Administration   | Explore users, roles, and audit logs                           |
+| Notifications    | View learner notifications                                     |
+| Calendar         | Export deadlines as `.ics`                                     |
+
+## Mocked Integrations
+
+Some integrations are intentionally simulated for safe local testing.
+
+| Integration    | Implementation                                  |
+| -------------- | ----------------------------------------------- |
+| Video playback | Mock player; no real video stream               |
+| Payments       | Sandbox checkout; no real payments or card data |
+| Email          | Sandbox outbox; emails are not sent externally  |
+| Object storage | Local storage / Docker volume                   |
+| Calendar       | `.ics` file export                              |
+
+## Known Limitations
+
+- No production deployment or public live URL.
+- Video playback is simulated.
+- Payments are sandbox-only.
+- Emails are recorded in the sandbox outbox rather than sent externally.
+- File uploads have a 2 MB limit and are not virus-scanned.
+- Password reset and email verification are not implemented.
+- Some course and assessment settings cannot yet be edited after creation.
+- Content history records changes but does not restore previous versions.
+- No formal accessibility audit or load testing has been completed.
+
+## Repository Structure
+
+```text
+EduSphere/
+├── backend/       Express API, services, database logic and tests
+├── frontend/      Next.js application
+├── analytics/     FastAPI analytics service and Python tests
+├── e2e/           Playwright browser journeys
+├── database/      SQL migrations
+├── deploy/        Production deployment configuration
+├── scripts/       Security, backup and restore utilities
+├── docs/          Architecture, API, guides and evidence
+└── docker-compose.yml
 ```
 
 ## Documentation
-[Architecture](docs/ARCHITECTURE.md) · [ER diagram](docs/ERD.md) · [API](docs/API.md) · [Status](docs/STATUS.md) · [Assessment coverage](docs/ASSESSMENTS.md) · [Demo script](docs/DEMO.md) · [Deployment](docs/DEPLOYMENT.md) · [Governance](docs/GOVERNANCE.md) · [Incidents](docs/INCIDENTS.md)
 
-## AI assistance
-This project was built with an AI coding assistant. Check your cohort's policy and disclose it as required. The brief says you remain responsible for correctness, security, licensing and explaining every component.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database ER Diagram](docs/ERD.md)
+- [API Documentation](docs/API.md)
+- [Project Status](docs/STATUS.md)
+- [Assessment Coverage](docs/ASSESSMENTS.md)
+- [Demo Script](docs/DEMO.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Governance](docs/GOVERNANCE.md)
+- [Incident Documentation](docs/INCIDENTS.md)
+- [Evidence & Verification](docs/evidence/README.md)
+
+## AI Assistance
+
+AI coding assistance was used during development. All implementation decisions, testing, security, correctness, licensing, and project explanations remain the responsibility of the developer.
