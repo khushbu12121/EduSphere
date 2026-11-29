@@ -4,7 +4,7 @@
 import os, re, time
 from playwright.sync_api import sync_playwright, expect
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-B=os.getenv('BASE_URL','http://localhost:3000'); OUT=os.getenv('SCREENSHOT_DIR', os.path.join(ROOT,'docs/evidence/screenshots'))
+B=os.getenv('BASE_URL','http://localhost:3001'); OUT=os.getenv('SCREENSHOT_DIR', os.path.join(ROOT,'docs/evidence/screenshots'))
 os.makedirs(OUT, exist_ok=True)
 errors=[]
 with sync_playwright() as p:
