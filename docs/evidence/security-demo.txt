@@ -1,0 +1,12 @@
+BLOCKED  open a locked lesson -> HTTP 403 LESSON_LOCKED
+BLOCKED  mark a locked lesson complete -> HTTP 403 LESSON_LOCKED
+BLOCKED  enrol past a prerequisite -> HTTP 409 PREREQUISITE_INCOMPLETE
+BLOCKED  start a quiz before its topic is done -> HTTP 409 PREREQUISITE_INCOMPLETE
+BLOCKED  send my own score with a submission -> HTTP 400 VALIDATION_ERROR
+BLOCKED  submit someone else's attempt -> HTTP 404 NOT_FOUND
+BLOCKED  grade a submission as a learner -> HTTP 403 FORBIDDEN
+BLOCKED  read the answer key -> HTTP 403 FORBIDDEN
+BLOCKED  claim a certificate without finishing -> HTTP 409 NOT_ELIGIBLE
+BLOCKED  make myself admin -> HTTP 403 FORBIDDEN
+BLOCKED  forge a payment webhook -> HTTP 401 BAD_SIGNATURE
+All attacks were refused by the server.

@@ -1,0 +1,10 @@
+**/node_modules
+**/.next
+**/__pycache__
+**/.pytest_cache
+**/storage
+.git
+.env
+.env.*
+backups
+docs/evidence

@@ -1,0 +1,4 @@
+key,prompt,type,option_a,option_b,option_c,option_d,correct,points
+q1,Which status code means a resource was created?,single,200,201,204,,b,1
+q2,Which HTTP methods are idempotent?,multiple,GET,POST,PUT,,a|c,2
+q3,Where must business rules be enforced?,single,Only in the browser,On the server,In CSS,,b,1

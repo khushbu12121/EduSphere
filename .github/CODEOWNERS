@@ -1,0 +1,4 @@
+# Replace with your GitHub username before enabling "Require review from Code Owners".
+/database/            @your-github-username
+/backend/src/domain/  @your-github-username
+/.github/             @your-github-username

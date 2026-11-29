@@ -1,0 +1,6 @@
+# Caddy obtains and renews TLS certificates automatically once DNS for $DOMAIN points at this host.
+{$DOMAIN} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:3000
+}

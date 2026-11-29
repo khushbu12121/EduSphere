@@ -1,0 +1,25 @@
+name: Deploy
+on:
+  workflow_call:
+    inputs:
+      environment: { required: true, type: string }
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Deploy over SSH
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER_NAME: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$HOST" ]; then echo "::error::DEPLOY_HOST is not configured for this environment"; exit 1; fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id "$USER_NAME@$HOST" "cd edusphere && git fetch --tags && git checkout $TAG && \
+            IMAGE_TAG=$TAG docker compose --env-file deploy/.env.production -f deploy/docker-compose.prod.yml up -d --build --wait"

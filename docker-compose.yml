@@ -1,0 +1,53 @@
+# Local development stack with demo data. For deployment use deploy/docker-compose.prod.yml.
+x-api: &api
+  build: { context: ., dockerfile: backend/Dockerfile }
+  image: edusphere-api:local
+  environment:
+    NODE_ENV: development
+    DATABASE_URL: postgres://edusphere:edusphere@db:5432/edusphere
+    REDIS_URL: redis://redis:6379
+    ANALYTICS_URL: http://analytics:8000
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: edusphere, POSTGRES_PASSWORD: edusphere, POSTGRES_DB: edusphere }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U edusphere"], interval: 3s, timeout: 3s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20 }
+  seed:
+    <<: *api
+    command: ["node", "--import", "tsx", "src/db/seed.ts"]
+    depends_on: { db: { condition: service_healthy } }
+  api:
+    <<: *api
+    ports: ["127.0.0.1:4000:4000"]
+    volumes: [files:/app/storage]
+    depends_on:
+      seed: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      analytics: { condition: service_healthy }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/ready"], interval: 5s, retries: 20 }
+  worker:
+    <<: *api
+    command: ["node", "--import", "tsx", "src/worker.ts"]
+    restart: unless-stopped
+    depends_on: { seed: { condition: service_completed_successfully } }
+  analytics:
+    build: ./analytics
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      retries: 20
+  web:
+    build: { context: ./frontend, args: { API_URL: "http://api:4000" } }
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: { api: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/login"], interval: 5s, retries: 20 }
+
+volumes:
+  db-data:
+  files:

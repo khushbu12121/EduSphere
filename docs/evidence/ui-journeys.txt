@@ -1,0 +1,26 @@
+OK  login validation
+OK  learner dashboard
+OK  catalog search
+OK  lesson completion
+OK  mock video player replays
+OK  quiz attempt graded
+OK  assignment submitted
+OK  all lessons complete
+OK  assessor graded
+OK  certificate issued and verified
+OK  notifications
+OK  paid enrolment through sandbox webhook
+OK  session survives reload via refresh cookie
+OK  course created, built and published
+OK  assessment created from CSV import
+OK  assignment created
+OK  lesson edited
+OK  prerequisite set
+OK  change history
+OK  analytics via Python logic
+OK  admin screens
+OK  author view
+   mobile overflow px dashboard 0
+   mobile overflow px catalog 0
+OK  mobile navigation
+PAGE ERRORS: []

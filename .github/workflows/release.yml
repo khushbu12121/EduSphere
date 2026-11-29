@@ -1,0 +1,41 @@
+# Controlled release: tag -> images -> staging -> (manual approval) -> production.
+# In GitHub, create the "staging" and "production" environments, add required reviewers to production,
+# and set the DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS secrets in each.
+name: Release
+on:
+  push: { tags: ["v*"] }
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { name: api, context: ".", file: backend/Dockerfile }
+          - { name: web, context: frontend, file: frontend/Dockerfile }
+          - { name: analytics, context: analytics, file: analytics/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Build and push
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.name }}:${GITHUB_REF_NAME}"
+          docker build -f ${{ matrix.file }} -t "$image" --build-arg NEXT_PUBLIC_DEMO_MODE=false ${{ matrix.context }}
+          docker push "$image"
+
+  staging:
+    needs: images
+    uses: ./.github/workflows/deploy.yml
+    with: { environment: staging }
+    secrets: inherit
+
+  production:
+    needs: staging
+    uses: ./.github/workflows/deploy.yml
+    with: { environment: production }
+    secrets: inherit

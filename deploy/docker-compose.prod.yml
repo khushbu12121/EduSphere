@@ -1,0 +1,75 @@
+# Production-like stack: HTTPS through Caddy; database and Redis on a network with no internet route.
+#   docker compose --env-file deploy/.env.production -f deploy/docker-compose.prod.yml up -d --build
+name: edusphere-prod
+x-api: &api
+  build: { context: .., dockerfile: backend/Dockerfile }
+  image: edusphere-api:${IMAGE_TAG:-latest}
+  restart: unless-stopped
+  environment:
+    NODE_ENV: production
+    DATABASE_URL: postgres://edusphere:${POSTGRES_PASSWORD:?required}@db:5432/edusphere
+    REDIS_URL: redis://redis:6379
+    ANALYTICS_URL: http://analytics:8000
+    JWT_SECRET: ${JWT_SECRET:?required}
+    SIGNING_SECRET: ${SIGNING_SECRET:?required}
+    PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?required}
+    SERVICE_TOKEN: ${SERVICE_TOKEN:?required}
+    COOKIE_SECURE: "true"
+    PAYMENT_SIMULATOR: "off"
+    TRUST_PROXY: "2"
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN:?required}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data"]
+    networks: [edge]
+  web:
+    build: { context: ../frontend, args: { API_URL: "http://api:4000", NEXT_PUBLIC_DEMO_MODE: "false" } }
+    image: edusphere-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    networks: [edge, internal]
+  migrate:
+    <<: *api
+    restart: "no"
+    command: ["node", "--import", "tsx", "src/db/migrate.ts"]
+    depends_on: { db: { condition: service_healthy } }
+    networks: [internal]
+  api:
+    <<: *api
+    volumes: [files:/app/storage]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/ready"], interval: 10s, retries: 12 }
+    networks: [internal]
+  worker:
+    <<: *api
+    command: ["node", "--import", "tsx", "src/worker.ts"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    networks: [internal]
+  analytics:
+    build: ../analytics
+    restart: unless-stopped
+    environment: { NODE_ENV: production, SERVICE_TOKEN: "${SERVICE_TOKEN:?required}" }
+    networks: [internal]
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: edusphere, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?required}", POSTGRES_DB: edusphere }
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U edusphere"], interval: 5s, retries: 20 }
+    networks: [internal]
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks: [internal]
+
+networks:
+  edge:
+  internal:
+    internal: true
+volumes:
+  db-data:
+  files:
+  caddy-data:

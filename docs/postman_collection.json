@@ -1,0 +1,863 @@
+{
+  "info": {
+    "name": "EduSphere API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "serial",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"learner@edusphere.test\",\n  \"password\": \"Demo@12345\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register a learner",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Rotate the refresh cookie and get a new access token",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/refresh",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Revoke the session",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/me",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reporting",
+      "item": [
+        {
+          "name": "Role-aware dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Cohort analytics and at-risk learners",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/analytics/courses/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Courses",
+      "item": [
+        {
+          "name": "Search the published catalog (paginated)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/courses",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Course with topic and lesson hierarchy",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/courses/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enrollment",
+      "item": [
+        {
+          "name": "Enrol (idempotent)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/1/enroll",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "My enrolments with progress",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/enrollments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Learning",
+      "item": [
+        {
+          "name": "Lesson content (locked lessons are refused)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/lessons/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Save position or completion",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/lessons/1/progress",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"positionSeconds\": 120,\n  \"completed\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authoring",
+      "item": [
+        {
+          "name": "Courses I manage",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/manage/courses",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Builder view with change history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/manage/courses/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create a course",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update course (optimistic concurrency)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/courses/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Publish, unpublish or archive",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/courses/1/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Add a topic",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/1/topics",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Add a lesson",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/topics/1/lessons",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update a lesson",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/lessons/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Set course prerequisites (cycles refused)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/courses/1/prerequisites",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Delete a lesson that has no progress",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/lessons/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create an assessment with version 1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/1/assessments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create an assignment with a rubric",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/1/assignments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Assign an author or assessor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/1/collaborators",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Recompute completion and certificates",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/1/reconcile",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Validate a CSV question file (Python service)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/questions/import",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assessments",
+      "item": [
+        {
+          "name": "Overview, policy and my attempts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/assessments/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Current version with answer key (authors)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/assessments/1/edit",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Publish a new immutable version",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/assessments/1/versions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Start or resume an attempt (limit enforced)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/assessments/1/attempts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Submit answers; graded on the server",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/attempts/1/submit",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": {\n    \"q1\": [\n      \"b\"\n    ],\n    \"q2\": [\n      \"a\",\n      \"c\"\n    ]\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Re-grade attempts against the current key",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/assessments/1/reevaluate",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Corrected the answer key for q2\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assignments",
+      "item": [
+        {
+          "name": "Assignment, rubric and my submissions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/assignments/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Submit work (Idempotency-Key header required)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/assignments/1/submissions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"My solution and design notes.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grading",
+      "item": [
+        {
+          "name": "Grading queue for my courses",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/grading/submissions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Rubric grade and feedback, or return for resubmission",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/submissions/1/grade",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scores\": [\n    {\n      \"criterionId\": 1,\n      \"points\": 8\n    }\n  ],\n  \"feedback\": \"Clear and correct.\",\n  \"action\": \"grade\",\n  \"expectedVersion\": 0\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Certificates",
+      "item": [
+        {
+          "name": "My certificates",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/certificates",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Claim a certificate (eligibility decided by the server)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/1/certificate",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Public certificate verification",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/certificates/verify/{{serial}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "My latest notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Mark one as read",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/notifications/1/read",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Integrations",
+      "item": [
+        {
+          "name": "Upload to sandbox object storage (base64, 2 MB max)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/files",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Download through a short-lived signed URL",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/files/download",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Mock video provider: resolve a signed playback token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/media/playback",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create a sandbox payment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/courses/1/checkout",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Demo only: act as the payment provider",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/payments/sandbox/simulate",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "HMAC-signed, idempotent payment webhook",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/payments/webhook",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Calendar sandbox: my deadlines",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/calendar.ics",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create a user",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/users",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Change role or deactivate",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/admin/users/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Audit log, job queue and sandbox email outbox",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/operations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Retry a failed job",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/jobs/1/retry",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: analytics
+configfile: pytest.ini
+testpaths: tests
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 16 items / 1 skipped
+
+tests/test_logic.py::test_grading_matches_the_shared_cases[all correct] PASSED [  6%]
+tests/test_logic.py::test_grading_matches_the_shared_cases[partial multiple choice earns nothing] PASSED [ 12%]
+tests/test_logic.py::test_grading_matches_the_shared_cases[selecting every option is wrong] PASSED [ 18%]
+tests/test_logic.py::test_grading_matches_the_shared_cases[percent rounds down at the threshold] PASSED [ 25%]
+tests/test_logic.py::test_grading_matches_the_shared_cases[unknown answer keys are ignored] PASSED [ 31%]
+tests/test_logic.py::test_grading_matches_the_shared_cases[repeated selections count once] PASSED [ 37%]
+tests/test_logic.py::test_rubric_aggregation_and_limits PASSED           [ 43%]
+tests/test_logic.py::test_sample_cohort_matches_documented_output PASSED [ 50%]
+tests/test_logic.py::test_risk_rules PASSED                              [ 56%]
+tests/test_logic.py::test_empty_cohort_and_invalid_input PASSED          [ 62%]
+tests/test_logic.py::test_csv_import_accepts_the_sample PASSED           [ 68%]
+tests/test_logic.py::test_csv_import_is_all_or_nothing PASSED            [ 75%]
+tests/test_logic.py::test_csv_import_rejects_malformed_files[wrong,header\n1,2] PASSED [ 81%]
+tests/test_logic.py::test_csv_import_rejects_malformed_files[key,prompt,type,option_a,option_b,option_c,option_d,correct,points\n"unterminated] PASSED [ 87%]
+tests/test_logic.py::test_file_metadata_strips_paths PASSED              [ 93%]
+tests/test_logic.py::test_certificate_data PASSED                        [100%]
+
+======================== 16 passed, 1 skipped in 0.11s =========================
+

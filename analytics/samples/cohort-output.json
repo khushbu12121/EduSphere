@@ -1,0 +1,56 @@
+{
+  "summary": {
+    "learners": 3,
+    "completed": 1,
+    "completion_rate": 33,
+    "average_progress": 58,
+    "average_score": 65,
+    "at_risk": 2,
+    "progress_distribution": {
+      "0-24": 1,
+      "25-49": 0,
+      "50-74": 0,
+      "75-100": 2
+    }
+  },
+  "learners": [
+    {
+      "learner_id": 3,
+      "progress": 0,
+      "average_score": null,
+      "completed": false,
+      "days_inactive": 20,
+      "risk": "high",
+      "reasons": [
+        "inactive",
+        "low_progress"
+      ]
+    },
+    {
+      "learner_id": 2,
+      "progress": 75,
+      "average_score": 40,
+      "completed": false,
+      "days_inactive": 2,
+      "risk": "medium",
+      "reasons": [
+        "low_score"
+      ]
+    },
+    {
+      "learner_id": 1,
+      "progress": 100,
+      "average_score": 90,
+      "completed": true,
+      "days_inactive": 1,
+      "risk": "low",
+      "reasons": []
+    }
+  ],
+  "rules": {
+    "inactive": "No learning activity for 14 days or more",
+    "low_score": "Average best assessment score below 50%",
+    "low_progress": "Progress below 25% after 7 days of inactivity",
+    "risk_level": "high = two or more reasons, medium = one, low = none. Completed learners are never at risk."
+  }
+}
