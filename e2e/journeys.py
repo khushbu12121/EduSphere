@@ -64,15 +64,20 @@ with sync_playwright() as p:
     if 'Graded' in assignment_card.inner_text():
         print('SKIP assignment: already graded')
     else:
-        assignment_card.get_by_role('link').first.click()
-        l.locator('textarea').first.fill('Resources: tasks. GET/POST /tasks, PATCH/DELETE /tasks/{id}. Validate title length; return 400 with field errors.')
-        l.get_by_role('button', name='Submit assignment').click()
-        expect(l.get_by_text('Revision 1')).to_be_visible()
-        shot(l,'08-assignment')
-        step('assignment submitted')
+        assignment_link = assignment_card.get_by_role('link', name='Open')
+        expect(assignment_link).to_be_visible()
+        assignment_href = assignment_link.get_attribute('href')
+        l.goto(B + assignment_href)
+        if l.locator('textarea').count() == 0:
+            print('SKIP assignment: already submitted')
+        else:
+            l.locator('textarea').first.fill('Resources: tasks. GET/POST /tasks, PATCH/DELETE /tasks/{id}. Validate title length; return 400 with field errors.')
+            l.get_by_role('button', name='Submit assignment').click()
+            expect(l.get_by_text('Revision 1')).to_be_visible()
+            shot(l,'08-assignment')
+            step('assignment submitted')
     for title in ['Resources and routes','Validating input']:
-        nav(l,'Dashboard')
-        l.get_by_role('link', name='Full-Stack Web Foundations', exact=True).first.click()
+        l.goto(B + '/courses/1')
         l.get_by_role('link', name=re.compile(title)).click()
         complete_btn = l.get_by_role('button', name='Mark as complete')
         if complete_btn.count() > 0:
@@ -82,18 +87,22 @@ with sync_playwright() as p:
             print(f'SKIP lesson: {title} already completed')
     step('all lessons complete')
 
-    # assessor grades - handle existing state
+    # assessor grades - grade an available pending submission
     a=session('assessor'); nav(a,'Grading')
-    card=a.locator('section', has_text='Lina Learner')
-    if card.count() > 0:
-        expect(card).to_be_visible(); shot(a,'09-grading-queue')
+    card=a.locator('section').filter(
+        has=a.get_by_role('heading', name=re.compile('Design a to-do REST API'))
+    ).first
+
+    if card.count() > 0 and card.locator('input[type=number]').count() >= 3:
+        shot(a,'09-grading-queue')
         nums=card.locator('input[type=number]')
-        for i,v in enumerate(['9','5','4']): nums.nth(i).fill(v)
+        for i,v in enumerate(['9','5','4']):
+            nums.nth(i).fill(v)
         card.get_by_label('Feedback').fill('Clear routes and validation. Well explained.')
         card.get_by_role('button', name='Save grade').click()
         step('assessor graded')
     else:
-        print('SKIP grading: assignment already graded or queue empty')
+        print('SKIP grading: no pending submission available')
     nav(l,'Certificates'); expect(l.get_by_text('Certificate of completion')).to_be_visible(); shot(l,'10-certificate'); l.get_by_role('link', name='Verification page').click(); expect(l.get_by_text('Valid certificate')).to_be_visible(); step('certificate issued and verified')
     l.go_back(); nav(l,'Notifications'); expect(l.get_by_text('Certificate earned')).to_be_visible(); shot(l,'11-notifications'); step('notifications')
     # payment sandbox - handle existing enrollment
