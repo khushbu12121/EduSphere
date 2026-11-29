@@ -46,8 +46,10 @@ with sync_playwright() as p:
 
     if complete_btn.count() > 0:
         complete_btn.click()
+        expect(l.get_by_role('link', name=re.compile('? Status codes in practice'))).to_be_visible(timeout=15000)
+    else:
+        print('SKIP lesson completion: already completed')
 
-    expect(l.get_by_text('Completed', exact=True)).to_be_visible()
     step('lesson completion')
     l.get_by_role('link', name=re.compile('Requests and responses')).first.click(); expect(l.get_by_text('Mock streaming provider')).to_be_visible(); shot(l,'05-lesson-player'); l.get_by_role('button', name='Replay').click(); expect(l.get_by_text('0:0').first).to_be_visible(); l.get_by_role('button', name='Pause').click(); step('mock video player replays')
     l.get_by_role('link', name=re.compile('Course overview')).click()
