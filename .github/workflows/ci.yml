@@ -94,7 +94,10 @@ jobs:
         with: { python-version: "3.12" }
       - name: Build images and start the stack
         run: docker compose up -d --build --wait db redis analytics api web && docker compose up -d worker
-      - run: node scripts/security-demo.mjs
+      - - name: Run security demo
+  run: node scripts/security-demo.mjs
+  env:
+    API_URL: http://localhost:4001/api/v1
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python e2e/journeys.py
       - if: always()
